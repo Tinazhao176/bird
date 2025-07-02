@@ -26,7 +26,6 @@
           {{ author.name }} ({{ author.birthYear }})
         </li>
       </ul>
-      
       <h3>Filtering Arrays</h3>
       <!-- Activity 7: Render a list containing authors born after 1850. Hint: Make use of the v-for directive to iterate through the array of authors that you have filtered out. -->
       <p>Authors born after 1850:</p>
@@ -47,7 +46,6 @@
         </li>
       </ul>
       <!-- TODO: CODE TO RENDER LIST OF AUTHORS HERE -->
-
       <h3>Mapping Arrays</h3>
       <p>Famous works:</p>
       <ul>
@@ -57,10 +55,8 @@
           {{ work }}
         </li>
       </ul>
-
       <h3>Finding in Arrays</h3>
       <p>Finding by property: {{ orwell?.name }}</p>
-
       <h3>Nested Arrays/Objects</h3>
       <p>{{ austen?.name }}'s works:</p>
       <!-- Activity 9: Render a list of Austen's works. Hint: Use the v-for directive to iterate through the array of authors that you have filtered out. -->
@@ -124,10 +120,10 @@
       <!-- Activity 13: Toggle the message visibility when the button is clicked. -->
       <!-- TODO: CODE TO TOGGLE MESSAGE VISIBILITY HERE. Hint: Use the v-if directive. -->
       <button @click="showMessage = !showMessage">Toggle Message</button>
-<p v-if="showMessage" class="message success">
-  ✨ You're a Vue superstar! ✨
-</p>
-<p v-else class="message">Click the button to see a message.</p>
+      <p v-if="showMessage" class="message success">
+        ✨ You're a Vue superstar! ✨
+      </p>
+      <p v-else class="message">Click the button to see a message.</p>
     </section>
 
     <section class="lab-section">
