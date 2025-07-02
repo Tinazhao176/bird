@@ -8,6 +8,17 @@
       <p>Our <code>authors.json</code> contains an array of author objects.</p>
 
       <h3>Iterating through Arrays</h3>
+       <ul>
+        <!-- 添加类绑定和样式绑定 -->
+        <li 
+          v-for="author in authors" 
+          :key="author.id"
+          :class="{ highlight: author.name === 'George Orwell' }"
+          :style="author.name === 'George Orwell' ? { fontWeight: 'bold', color: 'darkgreen' } : {}"
+        >
+          {{ author.name }} ({{ author.birthYear }})
+        </li>
+      </ul>
       <!-- Activity 6: Render a list containing author names and their birth years. Hint: Make use of the v-for directive to iterate through the array of authors. -->
       <!-- TODO: CODE TO RENDER LIST OF AUTHORS HERE -->
        <ul>
@@ -21,6 +32,17 @@
       <p>Authors born after 1850:</p>
       <ul>
         <li v-for="author in modernAuthors" :key="author.id"> 
+          {{ author.name }} ({{ author.birthYear }})
+        </li>
+      </ul>
+      <ul>
+        <!-- 添加类绑定和样式绑定 -->
+        <li 
+          v-for="author in modernAuthors" 
+          :key="author.id"
+          :class="{ highlight: author.name === 'George Orwell' }"
+          :style="author.name === 'George Orwell' ? { fontWeight: 'bold', color: 'darkgreen' } : {}"
+        > 
           {{ author.name }} ({{ author.birthYear }})
         </li>
       </ul>
@@ -110,7 +132,7 @@
 
     <section class="lab-section">
       <h2>Attribute, Class and Style Binding with <code>v-bind</code></h2>
-      <p>Highlighting Specific Authors:</p>
+      <p>Highlighting Specific Authors: George Orwell</p>
 
     </section>
   </div>
@@ -160,7 +182,11 @@ const austen = computed(() => {
   border-radius: 10px;
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
 }
-
+.highlight {
+  background-color: #e7faf3;
+  border-left: 4px solid #42b883;
+  padding-left: 8px;
+}
 h1,
 h2 {
   color: #333;
