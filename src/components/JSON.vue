@@ -31,11 +31,6 @@
       <!-- Activity 7: Render a list containing authors born after 1850. Hint: Make use of the v-for directive to iterate through the array of authors that you have filtered out. -->
       <p>Authors born after 1850:</p>
       <ul>
-        <li v-for="author in modernAuthors" :key="author.id"> 
-          {{ author.name }} ({{ author.birthYear }})
-        </li>
-      </ul>
-      <ul>
         <!-- 添加类绑定和样式绑定 -->
         <li 
           v-for="author in modernAuthors" 
@@ -58,15 +53,21 @@
         </li>
       </ul>
 
-      <h3>Finding in Arrays</h3>
-      <p>Finding by property: {{ orwell?.name }}</p>
+       <h3>Finding in Arrays</h3>
+      <p>Finding by property: 
+        <span 
+          class="highlight" 
+          style="font-weight: bold; color: darkgreen"
+        >
+          {{ orwell?.name }}
+        </span>
+      </p>
       <h3>Nested Arrays/Objects</h3>
-      <p>{{ austen?.name }}'s works:</p>
-      <!-- Activity 9: Render a list of Austen's works. Hint: Use the v-for directive to iterate through the array of authors that you have filtered out. -->
-      <!-- TODO: CODE TO RENDER LIST OF AUSTEN'S WORKS HERE -->
+       <p>{{ austen?.name }}'s works:</p>
       <ul>
         <li v-for="(work, index) in austen?.famousWorks" :key="index">
-          {{ work }}
+      <!-- 修改这里：添加年份信息 -->
+          {{ work.title }} ({{ work.year }})
         </li>
       </ul>
     </section>
