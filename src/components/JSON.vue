@@ -26,6 +26,7 @@
           {{ author.name }} ({{ author.birthYear }})
         </li>
       </ul>
+
       <h3>Filtering Arrays</h3>
       <!-- Activity 7: Render a list containing authors born after 1850. Hint: Make use of the v-for directive to iterate through the array of authors that you have filtered out. -->
       <p>Authors born after 1850:</p>
@@ -45,6 +46,7 @@
           {{ author.name }} ({{ author.birthYear }})
         </li>
       </ul>
+
       <!-- TODO: CODE TO RENDER LIST OF AUTHORS HERE -->
       <h3>Mapping Arrays</h3>
       <p>Famous works:</p>
@@ -55,6 +57,7 @@
           {{ work }}
         </li>
       </ul>
+
       <h3>Finding in Arrays</h3>
       <p>Finding by property: {{ orwell?.name }}</p>
       <h3>Nested Arrays/Objects</h3>
@@ -183,6 +186,7 @@ const austen = computed(() => {
   border-left: 4px solid #42b883;
   padding-left: 8px;
 }
+
 h1,
 h2 {
   color: #333;
