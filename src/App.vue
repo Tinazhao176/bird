@@ -2,6 +2,7 @@
 import HelloWorld from './components/HelloWorld.vue'
 import TheWelcome from './components/TheWelcome.vue'
 import JSON from '/Users/admin/xlin-library/src/components/JSON.vue'
+import Form from '/Users/admin/xlin-library/src/components/Form.vue'
 </script>
 
 <template>
@@ -14,7 +15,8 @@ import JSON from '/Users/admin/xlin-library/src/components/JSON.vue'
   </header>
 
   <main>
-    <JSON></JSON>
+    <!--<JSON></JSON>-->
+    <Form/>
   </main>
 </template>
 
