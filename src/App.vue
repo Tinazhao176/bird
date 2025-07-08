@@ -8,8 +8,7 @@ import Form from '/Users/admin/xlin-library/src/components/Form.vue'
   </main>
 </template>
 
-<style scoped>
-/* 移除了所有与logo相关的样式 */
+<style scoped>/
 main {
   width: 100%;
   max-width: 1200px;
