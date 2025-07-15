@@ -11,24 +11,24 @@
               <input 
                 type="text" 
                 class="form-control" 
-                :class="{ 'is-invalid': errors.username }"
                 id="username" 
-                required v-model="formData.username"
+                @blur="validateName(true)"
+                @input="validateName(false)"
+                v-model="formData.username"
               >
-              <div class="invalid-feedback">{{ errors.username }}</div>
+              <div v-if="errors.username" class="text-danger">{{ errors.username }}</div>
             </div>
             <div class="col-6">
               <label for="password" class="form-label">Password</label>
               <input 
                 type="password" 
                 class="form-control" 
-                :class="{ 'is-invalid': errors.password }"
                 id="password" 
-                minlength="4"
-                maxlength="10"
+                @blur="validatePassword(true)"
+                @input="validatePassword(false)"
                 v-model="formData.password"
               >
-              <div class="invalid-feedback">{{ errors.password }}</div>
+              <div v-if="errors.password" class="text-danger">{{ errors.password }}</div>
             </div>
           </div>
           
@@ -39,30 +39,29 @@
                 <input 
                   type="checkbox" 
                   class="form-check-input"
-                  :class="{ 'is-invalid': errors.isAustralian }"
                   id="isAustralian"
                   v-model="formData.isAustralian"
                 >
                 <label class="form-check-label" for="isAustralian">
                   Australian Resident
                 </label>
-                <div class="invalid-feedback">{{ errors.isAustralian }}</div>
               </div>
+              <div v-if="errors.isAustralian" class="text-danger">{{ errors.isAustralian }}</div>
             </div>
             <div class="col-6">
               <label for="gender" class="form-label">Gender</label>
               <select 
                 class="form-select" 
-                :class="{ 'is-invalid': errors.gender }"
                 id="gender" 
                 v-model="formData.gender"
+                @blur="validateGender(true)"
               >
                 <option value="">Please select</option>
                 <option value="male">Male</option>
                 <option value="female">Female</option>
                 <option value="other">Other</option>
               </select>
-              <div class="invalid-feedback">{{ errors.gender }}</div>
+              <div v-if="errors.gender" class="text-danger">{{ errors.gender }}</div>
             </div>
           </div>
           
@@ -71,12 +70,13 @@
             <label for="reason" class="form-label">Reason for joining</label>
             <textarea 
               class="form-control" 
-              :class="{ 'is-invalid': errors.reason }"
               id="reason" 
               rows="3" 
               v-model="formData.reason"
+              @blur="validateReason(true)"
+              @input="validateReason(false)"
             ></textarea>
-            <div class="invalid-feedback">{{ errors.reason }}</div>
+            <div v-if="errors.reason" class="text-danger">{{ errors.reason }}</div>
           </div>
           
           <!-- 按钮组 -->
@@ -132,67 +132,100 @@ const formData = reactive({
 });
 
 const submittedCards = ref([]);
-const errors = reactive({
-  username: '',
-  password: '',
-  isAustralian: '',
-  gender: '',
-  reason: ''
+const errors = ref({
+  username: null,
+  password: null,
+  isAustralian: null,
+  gender: null,
+  reason: null
 });
 
-const validateForm = () => {
-  let isValid = true;
-  
-  // Reset errors
-  Object.keys(errors).forEach(key => errors[key] = '');
-  
-  // Username validation
-  if (!formData.username.trim()) {
-    errors.username = 'Username is required';
-    isValid = false;
+// 用户名验证
+const validateName = (blur) => {
+  if (formData.username.length < 3) {
+    if (blur) errors.value.username = "Name must be at least 3 characters";
+  } else {
+    errors.value.username = null;
   }
-  
-  // Password validation
-  if (!formData.password) {
-    errors.password = 'Password is required';
-    isValid = false;
-  } else if (formData.password.length < 4 || formData.password.length > 10) {
-    errors.password = 'Password must be 4-10 characters';
-    isValid = false;
-  }
-  
-  // Australian Resident validation - must be checked
-  if (!formData.isAustralian) {
-    errors.isAustralian = 'You must be an Australian resident to proceed';
-    isValid = false;
-  }
-  
-  // Gender validation
-  if (!formData.gender) {
-    errors.gender = 'Please select a gender';
-    isValid = false;
-  }
-  
-  // Reason validation
-  if (!formData.reason.trim()) {
-    errors.reason = 'Reason is required';
-    isValid = false;
-  } else if (formData.reason.trim().length < 10) {
-    errors.reason = 'Reason must be at least 10 characters';
-    isValid = false;
-  }
-  
-  return isValid;
 };
 
+// 密码验证
+const validatePassword = (blur) => {
+  const password = formData.password;
+  const minLength = 8;
+  
+  if (password.length === 0) {
+    if (blur) errors.value.password = "Password is required";
+    return;
+  }
+  
+  const hasUppercase = /[A-Z]/.test(password);
+  const hasLowercase = /[a-z]/.test(password);
+  const hasNumber = /\d/.test(password);
+  const hasSpecialChar = /[!@#$%^&*(),.?":{}|<>]/.test(password);
+  
+  if (password.length < minLength) {
+    if (blur) errors.value.password = `Password must be at least ${minLength} characters long.`;
+  } else if (!hasUppercase) {
+    if (blur) errors.value.password = "Password must contain at least one uppercase letter.";
+  } else if (!hasLowercase) {
+    if (blur) errors.value.password = "Password must contain at least one lowercase letter.";
+  } else if (!hasNumber) {
+    if (blur) errors.value.password = "Password must contain at least one number.";
+  } else if (!hasSpecialChar) {
+    if (blur) errors.value.password = "Password must contain at least one special character.";
+  } else {
+    errors.value.password = null;
+  }
+};
+
+// 澳大利亚居民验证
+const validateAustralian = (blur) => {
+  if (!formData.isAustralian) {
+    if (blur) errors.value.isAustralian = "You must be an Australian resident to register";
+  } else {
+    errors.value.isAustralian = null;
+  }
+};
+
+// 性别验证
+const validateGender = (blur) => {
+  if (!formData.gender) {
+    if (blur) errors.value.gender = "Please select your gender";
+  } else {
+    errors.value.gender = null;
+  }
+};
+
+// 原因验证
+const validateReason = (blur) => {
+  if (formData.reason.length < 10) {
+    if (blur) errors.value.reason = "Reason must be at least 10 characters";
+  } else {
+    errors.value.reason = null;
+  }
+};
+
+// 提交表单
 const submitForm = () => {
-  if (validateForm()) {
+  // 验证所有字段（强制显示错误信息）
+  validateName(true);
+  validatePassword(true);
+  validateAustralian(true);
+  validateGender(true);
+  validateReason(true);
+  
+  // 检查是否有任何错误
+  const hasErrors = Object.values(errors.value).some(error => error !== null);
+  
+  if (!hasErrors) {
     submittedCards.value.push({ ...formData });
     console.log('Form submitted:', formData);
     clearForm();
   }
 };
 
+// 清除表单
 const clearForm = () => {
   formData.username = '';
   formData.password = '';
@@ -200,8 +233,12 @@ const clearForm = () => {
   formData.gender = '';
   formData.reason = '';
   
-  // Clear errors on reset
-  Object.keys(errors).forEach(key => errors[key] = '');
+  // 清除所有错误状态
+  errors.value.username = null;
+  errors.value.password = null;
+  errors.value.isAustralian = null;
+  errors.value.gender = null;
+  errors.value.reason = null;
 };
 </script>
 
