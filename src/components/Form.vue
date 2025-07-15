@@ -11,18 +11,24 @@
               <input 
                 type="text" 
                 class="form-control" 
+                :class="{ 'is-invalid': errors.username }"
                 id="username" 
-                v-model="formData.username"
+                required v-model="formData.username"
               >
+              <div class="invalid-feedback">{{ errors.username }}</div>
             </div>
             <div class="col-6">
               <label for="password" class="form-label">Password</label>
               <input 
                 type="password" 
                 class="form-control" 
+                :class="{ 'is-invalid': errors.password }"
                 id="password" 
+                minlength="4"
+                maxlength="10"
                 v-model="formData.password"
               >
+              <div class="invalid-feedback">{{ errors.password }}</div>
             </div>
           </div>
           
@@ -33,25 +39,30 @@
                 <input 
                   type="checkbox" 
                   class="form-check-input"
+                  :class="{ 'is-invalid': errors.isAustralian }"
                   id="isAustralian"
                   v-model="formData.isAustralian"
                 >
                 <label class="form-check-label" for="isAustralian">
                   Australian Resident
                 </label>
+                <div class="invalid-feedback">{{ errors.isAustralian }}</div>
               </div>
             </div>
             <div class="col-6">
               <label for="gender" class="form-label">Gender</label>
               <select 
                 class="form-select" 
+                :class="{ 'is-invalid': errors.gender }"
                 id="gender" 
                 v-model="formData.gender"
               >
+                <option value="">Please select</option>
                 <option value="male">Male</option>
                 <option value="female">Female</option>
                 <option value="other">Other</option>
               </select>
+              <div class="invalid-feedback">{{ errors.gender }}</div>
             </div>
           </div>
           
@@ -60,10 +71,12 @@
             <label for="reason" class="form-label">Reason for joining</label>
             <textarea 
               class="form-control" 
+              :class="{ 'is-invalid': errors.reason }"
               id="reason" 
               rows="3" 
               v-model="formData.reason"
             ></textarea>
+            <div class="invalid-feedback">{{ errors.reason }}</div>
           </div>
           
           <!-- 按钮组 -->
@@ -119,11 +132,65 @@ const formData = reactive({
 });
 
 const submittedCards = ref([]);
+const errors = reactive({
+  username: '',
+  password: '',
+  isAustralian: '',
+  gender: '',
+  reason: ''
+});
+
+const validateForm = () => {
+  let isValid = true;
+  
+  // Reset errors
+  Object.keys(errors).forEach(key => errors[key] = '');
+  
+  // Username validation
+  if (!formData.username.trim()) {
+    errors.username = 'Username is required';
+    isValid = false;
+  }
+  
+  // Password validation
+  if (!formData.password) {
+    errors.password = 'Password is required';
+    isValid = false;
+  } else if (formData.password.length < 4 || formData.password.length > 10) {
+    errors.password = 'Password must be 4-10 characters';
+    isValid = false;
+  }
+  
+  // Australian Resident validation - must be checked
+  if (!formData.isAustralian) {
+    errors.isAustralian = 'You must be an Australian resident to proceed';
+    isValid = false;
+  }
+  
+  // Gender validation
+  if (!formData.gender) {
+    errors.gender = 'Please select a gender';
+    isValid = false;
+  }
+  
+  // Reason validation
+  if (!formData.reason.trim()) {
+    errors.reason = 'Reason is required';
+    isValid = false;
+  } else if (formData.reason.trim().length < 10) {
+    errors.reason = 'Reason must be at least 10 characters';
+    isValid = false;
+  }
+  
+  return isValid;
+};
 
 const submitForm = () => {
-  submittedCards.value.push({ ...formData });
-  console.log('Form submitted:', formData);
-  clearForm();
+  if (validateForm()) {
+    submittedCards.value.push({ ...formData });
+    console.log('Form submitted:', formData);
+    clearForm();
+  }
 };
 
 const clearForm = () => {
@@ -132,6 +199,9 @@ const clearForm = () => {
   formData.isAustralian = false;
   formData.gender = '';
   formData.reason = '';
+  
+  // Clear errors on reset
+  Object.keys(errors).forEach(key => errors[key] = '');
 };
 </script>
 

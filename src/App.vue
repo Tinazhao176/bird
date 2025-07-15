@@ -8,7 +8,7 @@ import Form from '/Users/admin/xlin-library/src/components/Form.vue'
   </main>
 </template>
 
-<style scoped>/
+<style scoped>
 main {
   width: 100%;
   max-width: 1200px;
