@@ -1,7 +1,7 @@
 <template>
-  <div class="container mt-5">
+  <div class="container-fluid mt-4">
     <div class="row">
-      <div class="col-md-8 offset-md-2">
+      <div class="col-md-11 col-lg-10">
         <h1 class="text-center">User Information Form</h1>
         <form @submit.prevent="submitForm">
           <!-- 用户名和密码行 - 始终双列 -->
@@ -92,28 +92,20 @@
           </div>
         </form>
         
-        <!-- 卡片显示区域 - 始终双列布局 -->
-        <div class="row mt-5" v-if="submittedCards.length">
-          <div class="row">
-            <div 
-              v-for="(card, index) in submittedCards" 
-              :key="index" 
-              class="col-6 mb-3"
-            >
-              <div class="card">
-                <div class="card-header">
-                  User Information
-                </div>
-                <ul class="list-group list-group-flush">
-                  <li class="list-group-item">Username: {{ card.username }}</li>
-                  <li class="list-group-item">Password: {{ card.password }}</li>
-                  <li class="list-group-item">Australian Resident: {{ card.isAustralian ? 'Yes' : 'No' }}</li>
-                  <li class="list-group-item">Gender: {{ card.gender }}</li>
-                  <li class="list-group-item">Reason: {{ card.reason }}</li>
-                </ul>
-              </div>
-            </div>
-          </div>
+        <!-- 使用 PrimeVue DataTable 显示提交数据 -->
+        <div class="mt-5" v-if="submittedCards.length">
+          <h2 class="text-center mb-4">Submitted User Information</h2>
+          <DataTable :value="submittedCards" stripedRows class="p-datatable-sm">
+            <Column field="username" header="Username"></Column>
+            <Column field="password" header="Password"></Column>
+            <Column field="isAustralian" header="Australian Resident">
+              <template #body="slotProps">
+                {{ slotProps.data.isAustralian ? 'Yes' : 'No' }}
+              </template>
+            </Column>
+            <Column field="gender" header="Gender"></Column>
+            <Column field="reason" header="Reason"></Column>
+          </DataTable>
         </div>
       </div>
     </div>
@@ -122,6 +114,8 @@
 
 <script setup>
 import { reactive, ref } from 'vue';
+import DataTable from 'primevue/datatable';  // 导入DataTable组件
+import Column from 'primevue/column';        // 导入Column组件
 
 const formData = reactive({
   username: '',
@@ -144,9 +138,17 @@ const errors = ref({
 const validateName = (blur) => {
   if (formData.username.length < 3) {
     if (blur) errors.value.username = "Name must be at least 3 characters";
-  } else {
-    errors.value.username = null;
+    return;
   }
+  
+  // 新增验证：禁止特殊字符
+  const specialChars = /[!@#$%^&*(),.?":{}|<>]/;
+  if (specialChars.test(formData.username)) {
+    if (blur) errors.value.username = "Username cannot contain special characters";
+    return;
+  }
+  
+  errors.value.username = null;
 };
 
 // 密码验证
@@ -175,7 +177,13 @@ const validatePassword = (blur) => {
   } else if (!hasSpecialChar) {
     if (blur) errors.value.password = "Password must contain at least one special character.";
   } else {
-    errors.value.password = null;
+    // 新增验证：禁止连续3个相同字符
+    const consecutiveChars = /(.)\1\1/;
+    if (consecutiveChars.test(password)) {
+      if (blur) errors.value.password = "Password cannot contain 3 identical characters in a row";
+    } else {
+      errors.value.password = null;
+    }
   }
 };
 
@@ -218,9 +226,17 @@ const submitForm = () => {
   // 检查是否有任何错误
   const hasErrors = Object.values(errors.value).some(error => error !== null);
   
-  if (!hasErrors) {
-    submittedCards.value.push({ ...formData });
-    console.log('Form submitted:', formData);
+ if (!hasErrors) {
+    // 创建新卡片对象（复制当前表单数据）
+    const newCard = { 
+      ...formData,
+      // 添加唯一ID
+      id: Date.now() 
+    };
+    
+    // 添加到已提交卡片列表
+    submittedCards.value.push(newCard);
+    
     clearForm();
   }
 };
@@ -243,6 +259,40 @@ const clearForm = () => {
 </script>
 
 <style scoped>
+:deep(.p-datatable) {
+  width: 100%;
+  border: 1px solid #dee2e6;
+  border-radius: 5px;
+  overflow: hidden;
+}
+
+:deep(.p-datatable-header) {
+  background-color: #275FDA;
+  color: white;
+  font-weight: bold;
+}
+
+:deep(.p-datatable-thead > tr > th) {
+  background-color: #f8f9fa;
+  font-weight: bold;
+}
+
+:deep(.p-datatable-tbody > tr:nth-child(even)) {
+  background-color: #f8f9fa;
+}
+
+:deep(.p-datatable-tbody > tr:hover) {
+  background-color: #e9ecef;
+}
+
+:deep(.p-datatable .p-column-header-content) {
+  justify-content: center;
+}
+
+:deep(.p-datatable-tbody > tr > td) {
+  text-align: center;
+  padding: 0.75rem;
+}
 .card {
   border: 1px solid #ccc;
   border-radius: 10px;
@@ -272,5 +322,41 @@ const clearForm = () => {
     margin-left: 5px;
     margin-right: 5px;
   }
+}
+
+/* DataTable 样式 */
+:deep(.p-datatable) {
+  width: 100%;
+  border: 1px solid #dee2e6;
+  border-radius: 5px;
+  overflow: hidden;
+}
+
+:deep(.p-datatable-header) {
+  background-color: #275FDA;
+  color: white;
+  font-weight: bold;
+}
+
+:deep(.p-datatable-thead > tr > th) {
+  background-color: #f8f9fa;
+  font-weight: bold;
+}
+
+:deep(.p-datatable-tbody > tr:nth-child(even)) {
+  background-color: #f8f9fa;
+}
+
+:deep(.p-datatable-tbody > tr:hover) {
+  background-color: #e9ecef;
+}
+
+:deep(.p-datatable .p-column-header-content) {
+  justify-content: center;
+}
+
+:deep(.p-datatable-tbody > tr > td) {
+  text-align: center;
+  padding: 0.75rem;
 }
 </style>
