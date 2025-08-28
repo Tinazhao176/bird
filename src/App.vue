@@ -1,18 +1,29 @@
-<script setup>
-import Form from '/Users/admin/xlin-library/src/components/Form.vue'
-</script>
-
 <template>
-  <main>
-    <Form/>
-  </main>
+  <div id="app">
+    <router-view></router-view>
+  </div>
 </template>
 
-<style scoped>
-main {
-  width: 100%;
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 20px;
+<script>
+export default {
+  name: 'App'
+}
+</script>
+
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Arial', sans-serif;
+  line-height: 1.6;
+  color: #333;
+}
+
+#app {
+  min-height: 100vh;
 }
 </style>
